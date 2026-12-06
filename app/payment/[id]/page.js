@@ -726,21 +726,21 @@ export default function PaymentPage() {
                         <div className="bg-white rounded-lg p-3 mb-2 ml-6">
                           <div className="space-y-1 text-sm">
                             {cartPaymentData.bookings?.map(
-                              (bookingItem, idx) => (
-                                <div key={idx} className="flex justify-between">
-                                  <span className="text-gray-600">
-                                    {bookingItem.type === "bike"
-                                      ? "🏍️ Bike Rental"
-                                      : "🏨 Hostel Stay"}
-                                  </span>
-                                  <span className="font-medium">
-                                    ₹
-                                    {bookingItem.priceBreakdown?.totalAmount?.toFixed(
-                                      2,
-                                    )}
-                                  </span>
-                                </div>
-                              ),
+                              (bookingItem, idx) => {
+                                const pb = bookingItem.priceBreakdown || bookingItem.breakdown || {};
+                                return (
+                                  <div key={idx} className="flex justify-between">
+                                    <span className="text-gray-600">
+                                      {bookingItem.type === "bike"
+                                        ? "🏍️ Bike Rental"
+                                        : "🏨 Hostel Stay"}
+                                    </span>
+                                    <span className="font-medium">
+                                      ₹{(pb.totalAmount || 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                );
+                              },
                             )}
                           </div>
                         </div>
@@ -880,37 +880,64 @@ export default function PaymentPage() {
                 {cartPaymentData && (
                   <div className="space-y-3 mb-6">
                     {/* Individual Items */}
-                    {cartPaymentData.bookings?.map((item, idx) => (
-                      <div key={idx} className="pb-3 border-b">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="font-medium text-sm">
-                            {item.type === "bike"
-                              ? "🏍️ Bike Rental"
-                              : "🏨 Hostel Stay"}
-                          </span>
+                    {cartPaymentData.bookings?.map((item, idx) => {
+                      const pb = item.priceBreakdown || item.breakdown || {};
+                      return (
+                        <div key={idx} className="pb-3 border-b">
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="font-medium text-sm">
+                              {item.type === "bike"
+                                ? "🏍️ Bike Rental"
+                                : "🏨 Hostel Stay"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">Base Price</span>
+                            <span className="font-medium">
+                              ₹{(pb.basePrice || 0).toFixed(2)}
+                            </span>
+                          </div>
+                          {pb.helmetCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Helmet Charges</span>
+                              <span className="font-medium">
+                                + ₹{pb.helmetCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          {pb.extraCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Extra Charges</span>
+                              <span className="font-medium">
+                                + ₹{pb.extraCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          {pb.discount > 0 && (
+                            <div className="flex justify-between text-sm text-green-600">
+                              <span>Discount</span>
+                              <span className="font-medium">
+                                - ₹{pb.discount.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600">
+                              GST ({pb.gstPercentage || 5}%)
+                            </span>
+                            <span className="font-medium">
+                              + ₹{(pb.gst || 0).toFixed(2)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-sm font-semibold mt-1">
+                            <span>Subtotal</span>
+                            <span>
+                              ₹{(pb.totalAmount || 0).toFixed(2)}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Base Price</span>
-                          <span className="font-medium">
-                            ₹{item.priceBreakdown?.basePrice?.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">
-                            GST ({item.priceBreakdown?.gstPercentage || 5}%)
-                          </span>
-                          <span className="font-medium">
-                            + ₹{item.priceBreakdown?.gst?.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-sm font-semibold mt-1">
-                          <span>Subtotal</span>
-                          <span>
-                            ₹{item.priceBreakdown?.totalAmount?.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
 
                     <Separator />
 
