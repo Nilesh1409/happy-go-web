@@ -55,7 +55,24 @@ export default function PaymentPage() {
       setError("");
 
       // Try to load from sessionStorage first (for cart bookings)
-      const storedCartData = sessionStorage.getItem("cartPaymentData");
+      let storedCartData = sessionStorage.getItem("cartPaymentData");
+
+      if (storedCartData) {
+        try {
+          const parsed = JSON.parse(storedCartData);
+          if (
+            !parsed.bookings?.some(
+              (b) => (b.bookingId || b.id) === params.id
+            )
+          ) {
+            sessionStorage.removeItem("cartPaymentData");
+            storedCartData = null;
+          }
+        } catch (e) {
+          sessionStorage.removeItem("cartPaymentData");
+          storedCartData = null;
+        }
+      }
 
       // Load the booking details from API
       const response = await apiService.getBookingDetails(params.id);
@@ -179,12 +196,14 @@ export default function PaymentPage() {
 
       // Check if this is a fresh cart booking with existing Razorpay order
       const hasExistingRazorpayOrder =
-        cartPaymentData?.razorpay?.orderId && !isPartiallyPaid;
+        cartPaymentData?.razorpay?.orderId &&
+        !isPartiallyPaid &&
+        paymentType === "partial";
 
       if (hasExistingRazorpayOrder) {
         // ✅ Use the Razorpay order from checkout (cart booking)
         orderId = cartPaymentData.razorpay.orderId;
-        backendAmount = cartPaymentData.razorpay.amount;
+        backendAmount = Math.round(cartPaymentData.razorpay.amount * 100);
 
         console.log("✅ Using existing Razorpay order from checkout:", {
           orderId,
