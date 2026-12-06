@@ -119,6 +119,7 @@ function BookingSummaryPageContent() {
       return {
         basePrice: bike.pricing.breakdown.basePrice || 0,
         days,
+        extraCharges: bike.pricing.breakdown.extraCharges || 0,
         subtotal: bike.pricing.breakdown.subtotal || 0,
         taxes: bike.pricing.breakdown.gst || 0,
         total: bike.pricing.breakdown.total || bike.pricing.totalPrice || 0,
@@ -134,6 +135,7 @@ function BookingSummaryPageContent() {
     return {
       basePrice: basePrice,
       days: days,
+      extraCharges: 0,
       subtotal: subtotal,
       taxes: taxes,
       total: total,
@@ -338,7 +340,7 @@ function BookingSummaryPageContent() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Early/Late</span>
-                    <span className="font-medium">₹0.00</span>
+                    <span className="font-medium">₹{(pricing.extraCharges || 0).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Taxes (5%)</span>

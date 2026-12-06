@@ -281,7 +281,7 @@ function CartPageContent() {
         endTime: cart.bikeDates.endTime,
         helmetQuantity: cart.helmetDetails?.quantity || 0,
         priceDetails: {
-          basePrice: cart.pricing.subtotal - (cart.helmetDetails?.charges || 0),
+          basePrice: cart.pricing.subtotal,
           subtotal: cart.pricing.subtotal,
           bulkDiscount: cart.pricing.bulkDiscount || {
             amount: 0,

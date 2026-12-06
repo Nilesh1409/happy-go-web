@@ -82,6 +82,9 @@ export default function HostelPaymentPage() {
               type: booking.type,
               breakdown: {
                 basePrice: booking.priceBreakdown?.basePrice || 0,
+                helmetCharges: booking.priceBreakdown?.helmetCharges || 0,
+                extraCharges: booking.priceBreakdown?.extraCharges || 0,
+                discount: booking.priceBreakdown?.discount || 0,
                 gst: booking.priceBreakdown?.gst || 0,
                 gstPercentage: booking.priceBreakdown?.gstPercentage || 5,
                 totalAmount: booking.priceBreakdown?.totalAmount || 0,
@@ -794,15 +797,14 @@ export default function HostelPaymentPage() {
                     
                     {/* Individual Items */}
                     {cartPaymentData.bookings?.map((item, idx) => {
-                      // console.log(`💰 Item ${idx}:`, JSON.stringify(item, null, 2));
-                      // console.log(`📊 Price Breakdown ${idx}:`, item.breakdown);
-                      
-                      const basePrice = item.breakdown?.basePrice || 0;
-                      const gst = item.breakdown?.gst || 0;
-                      const gstPercentage = item.breakdown?.gstPercentage || 5;
-                      const totalAmount = item.breakdown?.totalAmount || 0;
-                      
-                      console.log(`✅ Extracted values ${idx}:`, { basePrice, gst, gstPercentage, totalAmount });
+                      const pb = item.breakdown || item.priceBreakdown || {};
+                      const basePrice = pb.basePrice || 0;
+                      const helmetCharges = pb.helmetCharges || 0;
+                      const extraCharges = pb.extraCharges || 0;
+                      const discount = pb.discount || 0;
+                      const gst = pb.gst || 0;
+                      const gstPercentage = pb.gstPercentage || 5;
+                      const totalAmount = pb.totalAmount || 0;
 
                       return (
                         <div key={idx} className="pb-3 border-b">
@@ -817,6 +819,30 @@ export default function HostelPaymentPage() {
                               ₹{basePrice.toFixed(2)}
                             </span>
                           </div>
+                          {helmetCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Helmet Charges</span>
+                              <span className="font-medium">
+                                + ₹{helmetCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          {extraCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Extra Charges</span>
+                              <span className="font-medium">
+                                + ₹{extraCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          {discount > 0 && (
+                            <div className="flex justify-between text-sm text-green-600">
+                              <span>Discount</span>
+                              <span className="font-medium">
+                                - ₹{discount.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex justify-between text-sm">
                             <span className="text-gray-600">GST ({gstPercentage}%)</span>
                             <span className="font-medium">

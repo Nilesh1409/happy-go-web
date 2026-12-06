@@ -606,6 +606,18 @@ function BikeDetailsPageContent() {
     setError("");
   }, []);
 
+  const getRentalDays = useCallback(() => {
+    if (!bookingParams.startDate || !bookingParams.endDate) return 1;
+    const startOnly = new Date(bookingParams.startDate);
+    startOnly.setHours(0, 0, 0, 0);
+    const endOnly = new Date(bookingParams.endDate);
+    endOnly.setHours(0, 0, 0, 0);
+    return Math.max(
+      1,
+      Math.ceil((endOnly - startOnly) / (1000 * 60 * 60 * 24)) + 1,
+    );
+  }, [bookingParams.startDate, bookingParams.endDate]);
+
   const getPricingDisplay = useCallback(() => {
     if (!bike?.pricing) {
       return {
@@ -624,26 +636,39 @@ function BikeDetailsPageContent() {
       };
     }
 
+    const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+    const rentalDays = getRentalDays();
     const freeHelmets = bike?.helmetInfo?.freeHelmetPerBooking || 1;
     const helmetPrice = bike?.helmetInfo?.pricePerHelmet || 60;
     const helmetCharges =
       helmetQuantity > freeHelmets
-        ? (helmetQuantity - freeHelmets) * helmetPrice
+        ? round2((helmetQuantity - freeHelmets) * helmetPrice * rentalDays)
         : 0;
+
+    const baseSubtotal = bike.pricing.breakdown.subtotal || 0;
+    const discountAmount = bike.pricing.breakdown.bulkDiscount?.amount || 0;
+    const extraCharges = bike.pricing.breakdown.extraCharges || 0;
+    const gstPercentage = bike.pricing.breakdown.gstPercentage || 5;
+    const beforeGst = round2(
+      Math.max(0, baseSubtotal - discountAmount) + extraCharges + helmetCharges,
+    );
+    const gst = round2(beforeGst * (gstPercentage / 100));
+    const total = round2(beforeGst + gst);
 
     const updatedPricing = {
       ...bike.pricing,
       breakdown: {
         ...bike.pricing.breakdown,
         helmetCharges,
-        subtotal: (bike.pricing.breakdown.subtotal || 0) + helmetCharges,
-        total: (bike.pricing.breakdown.total || 0) + helmetCharges,
+        subtotal: beforeGst,
+        gst,
+        total,
       },
-      totalPrice: (bike.pricing.totalPrice || 0) + helmetCharges,
+      totalPrice: total,
     };
 
     return updatedPricing;
-  }, [bike?.pricing, helmetQuantity]);
+  }, [bike?.pricing, bike?.helmetInfo, helmetQuantity, getRentalDays]);
 
   const validateBookingData = useCallback(() => {
     if (!agreedToTerms) {
@@ -727,6 +752,7 @@ function BikeDetailsPageContent() {
         startTime: bookingParams.startTime,
         endTime: bookingParams.endTime,
         kmOption: selectedKmOption,
+        helmetQuantity: helmetQuantity,
         priceDetails: {
           basePrice: pricing.breakdown.basePrice,
           extraCharges: pricing.breakdown.extraCharges,
@@ -1137,7 +1163,8 @@ function BikeDetailsPageContent() {
                             <Shield className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
                             Additional helmet charges: ₹
                             {(helmetQuantity - 1) *
-                              (bike?.helmetInfo?.pricePerHelmet || 60)}
+                              (bike?.helmetInfo?.pricePerHelmet || 60) *
+                              getRentalDays()}
                           </p>
                         </div>
                       )}

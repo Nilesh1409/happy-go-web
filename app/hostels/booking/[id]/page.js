@@ -113,21 +113,34 @@ export default function HostelBookingSummaryPage() {
       cartData.hostelItems?.reduce((sum, item) => sum + (item.totalPrice || 0), 0) ??
       0;
     const subtotal = cartData.pricing?.subtotal ?? bikeSubtotal + hostelSubtotal;
+    const extraCharges = cartData.pricing?.extraCharges || 0;
+    const helmetCharges = cartData.helmetDetails?.charges || 0;
+    const bulkDiscountAmount = cartData.pricing?.bulkDiscount?.amount || 0;
     const gstPercentage = cartData.pricing?.gstPercentage || 5;
     const gst =
-      cartData.pricing?.gst ?? subtotal * (gstPercentage / 100);
+      cartData.pricing?.gst ??
+      (Math.max(0, subtotal - bulkDiscountAmount) + extraCharges + helmetCharges) *
+        (gstPercentage / 100);
     const comboDiscount = cartData.pricing?.comboDiscount || {
       amount: 0,
       percentage: 0,
       isApplied: false,
       label: "Bike + Hostel Combo Discount",
     };
-    const total = cartData.pricing?.total ?? subtotal + gst;
+    const total =
+      cartData.pricing?.total ??
+      Math.max(0, subtotal - bulkDiscountAmount - (comboDiscount.amount || 0)) +
+        extraCharges +
+        helmetCharges +
+        gst;
 
     return {
       bikeSubtotal,
       hostelSubtotal,
       subtotal,
+      extraCharges,
+      helmetCharges,
+      bulkDiscountAmount,
       gst,
       gstPercentage,
       comboDiscount,
@@ -670,6 +683,22 @@ export default function HostelBookingSummaryPage() {
                               ₹{calculatedTotals.subtotal.toFixed(2)}
                             </span>
                           </div>
+                          {calculatedTotals.helmetCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Helmet Charges</span>
+                              <span className="font-medium">
+                                ₹{calculatedTotals.helmetCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
+                          {calculatedTotals.extraCharges > 0 && (
+                            <div className="flex justify-between text-sm">
+                              <span className="text-gray-600">Extra Charges</span>
+                              <span className="font-medium">
+                                ₹{calculatedTotals.extraCharges.toFixed(2)}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex justify-between text-sm">
                             <span className="text-gray-600">Taxes (GST {calculatedTotals.gstPercentage}%)</span>
                             <span className="font-medium">

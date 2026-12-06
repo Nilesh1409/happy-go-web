@@ -452,6 +452,18 @@ export default function BookingConfirmedPage() {
                     <span className="font-medium">{fmt(priceBreak.helmetCharges)}</span>
                   </div>
                 )}
+                {priceBreak.extraCharges > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Extra Charges</span>
+                    <span className="font-medium">{fmt(priceBreak.extraCharges)}</span>
+                  </div>
+                )}
+                {priceBreak.discount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Discount</span>
+                    <span className="font-medium">-{fmt(priceBreak.discount)}</span>
+                  </div>
+                )}
                 {priceBreak.gst > 0 && (
                   <div className="flex justify-between">
                     <span className="text-gray-600">GST ({priceBreak.gstPercentage || 5}%)</span>
